@@ -1,0 +1,188 @@
+﻿@model TingkinWash.Models.ApplicationUser
+
+@{
+    ViewData["Title"] = "Edit Customer";
+    Layout = "_AdminLayout";
+
+    var initial = string.IsNullOrWhiteSpace(Model.FullName)
+        ? "C"
+        : Model.FullName.Substring(0, 1).ToUpper();
+}
+
+<link rel="stylesheet"
+      href="~/css/admin-edit-customer.css"
+      asp-append-version="true" />
+
+<div class="ec-page">
+
+    <div class="ec-header">
+
+        <div>
+            <span class="ec-eyebrow">CUSTOMER MANAGEMENT</span>
+            <h1>Edit Customer</h1>
+            <p>Update and manage registered customer information.</p>
+        </div>
+
+        <a asp-action="Index" class="ec-back">
+            <i class="bi bi-arrow-left"></i>
+            Back to Customers
+        </a>
+
+    </div>
+
+    <div class="ec-profile">
+
+        <div class="ec-avatar">
+            @initial
+        </div>
+
+        <div class="ec-profile-info">
+            <h2>@Model.FullName</h2>
+            <p>@Model.Email</p>
+
+            <span class="ec-role">
+                <i class="bi bi-person-check"></i>
+                Registered Customer
+            </span>
+        </div>
+
+    </div>
+
+    <div class="ec-card">
+
+        <div class="ec-card-header">
+
+            <div class="ec-card-icon">
+                <i class="bi bi-person-vcard"></i>
+            </div>
+
+            <div>
+                <h2>Personal Information</h2>
+                <p>Manage the customer's personal and contact details.</p>
+            </div>
+
+        </div>
+
+        <form asp-controller="AdminCustomers"
+              asp-action="Edit"
+              asp-route-id="@Model.Id"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden"
+                   name="id"
+                   value="@Model.Id" />
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger">
+            </div>
+
+            <div class="ec-form-grid">
+
+                <div class="ec-field">
+
+                    <label for="firstName">First Name</label>
+
+                    <div class="ec-input">
+                        <i class="bi bi-person"></i>
+
+                        <input type="text"
+                               id="firstName"
+                               name="firstName"
+                               value="@Model.FirstName"
+                               placeholder="Enter first name"
+                               required />
+                    </div>
+
+                </div>
+
+                <div class="ec-field">
+
+                    <label for="lastName">Last Name</label>
+
+                    <div class="ec-input">
+                        <i class="bi bi-person"></i>
+
+                        <input type="text"
+                               id="lastName"
+                               name="lastName"
+                               value="@Model.LastName"
+                               placeholder="Enter last name"
+                               required />
+                    </div>
+
+                </div>
+
+                <div class="ec-field">
+
+                    <label for="email">Email Address</label>
+
+                    <div class="ec-input readonly">
+                        <i class="bi bi-envelope"></i>
+
+                        <input type="email"
+                               id="email"
+                               value="@Model.Email"
+                               readonly />
+
+                        <i class="bi bi-lock"></i>
+                    </div>
+
+                    <small>
+                        Email address cannot be changed here.
+                    </small>
+
+                </div>
+
+                <div class="ec-field">
+
+                    <label for="phoneNumber">Phone Number</label>
+
+                    <div class="ec-input">
+                        <i class="bi bi-telephone"></i>
+
+                        <input type="tel"
+                               id="phoneNumber"
+                               name="phoneNumber"
+                               value="@Model.PhoneNumber"
+                               placeholder="Enter phone number" />
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="ec-notice">
+
+                <i class="bi bi-info-circle"></i>
+
+                <div>
+                    <strong>Account Information</strong>
+
+                    <p>
+                        Changes will be saved directly to the
+                        customer's registered account.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="ec-footer">
+
+                <a asp-action="Index" class="ec-cancel">
+                    Cancel
+                </a>
+
+                <button type="submit" class="ec-save">
+                    <i class="bi bi-check-circle"></i>
+                    Save Changes
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>

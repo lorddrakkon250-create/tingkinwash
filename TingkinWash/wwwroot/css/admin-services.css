@@ -1,0 +1,380 @@
+﻿/* LAUNDRY SERVICE MANAGEMENT */
+
+.service-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+    margin: 25px 0;
+}
+
+.service-stat {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    background: #fff;
+    padding: 28px;
+    border: 1px solid #dce8f5;
+    border-radius: 16px;
+    box-shadow: 0 8px 25px rgba(18, 54, 83, .04);
+}
+
+    .service-stat span {
+        font-size: 14px;
+        color: #64748b;
+    }
+
+    .service-stat h2 {
+        margin: 8px 0 0;
+        font-size: 32px;
+        font-weight: 800;
+        color: #123653;
+    }
+
+.service-icon {
+    width: 62px;
+    height: 62px;
+    flex-shrink: 0;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 27px;
+}
+
+    .service-icon.blue {
+        background: #e5f1ff;
+        color: #1267b1;
+    }
+
+    .service-icon.green {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .service-icon.red {
+        background: #fee2e2;
+        color: #dc2626;
+    }
+
+/* PANEL */
+
+.service-panel {
+    background: #fff;
+    padding: 28px;
+    border: 1px solid #dce8f5;
+    border-radius: 18px;
+    box-shadow: 0 8px 25px rgba(18, 54, 83, .04);
+}
+
+    .service-panel h2 {
+        font-size: 22px;
+        font-weight: 750;
+        color: #123653;
+    }
+
+    .service-panel > p {
+        font-size: 14px;
+        color: #64748b;
+    }
+
+/* SEARCH */
+
+.service-toolbar {
+    display: flex;
+    gap: 12px;
+    margin: 25px 0;
+}
+
+    .service-toolbar input {
+        flex: 1;
+        min-width: 0;
+        padding: 14px 18px;
+        background: #f3f6fa;
+        border: 1px solid #d5e2ef;
+        border-radius: 10px;
+        outline: none;
+    }
+
+        .service-toolbar input:focus {
+            border-color: #1267b1;
+        }
+
+/* BUTTONS */
+
+.service-primary,
+.service-secondary,
+.service-danger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px 20px;
+    border: none;
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.service-primary {
+    background: #1267b1;
+    color: #fff;
+}
+
+    .service-primary:hover {
+        background: #0d508c;
+        color: #fff;
+    }
+
+.service-secondary {
+    background: #e8eff6;
+    color: #123653;
+}
+
+    .service-secondary:hover {
+        background: #dbe7f3;
+        color: #123653;
+    }
+
+.service-danger {
+    background: #dc2626;
+    color: #fff;
+}
+
+    .service-danger:hover {
+        background: #b91c1c;
+    }
+
+/* TABLE */
+
+.service-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+    .service-table th {
+        background: #eaf2fb;
+        color: #123653;
+        padding: 17px;
+        white-space: nowrap;
+    }
+
+    .service-table td {
+        padding: 20px 17px;
+        vertical-align: middle;
+        border-bottom: 1px solid #e8eef5;
+        color: #40566b;
+        font-size: 14px;
+    }
+
+    .service-table tbody tr:hover {
+        background: #f8fbff;
+    }
+
+.service-name {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #123653;
+}
+
+.service-avatar {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    background: #e5f1ff;
+    color: #1267b1;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+}
+
+/* STATUS */
+
+.service-status {
+    display: inline-block;
+    padding: 7px 13px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+    .service-status.available {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .service-status.unavailable {
+        background: #fee2e2;
+        color: #dc2626;
+    }
+
+/* ACTIONS */
+
+.service-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+    .service-actions form {
+        margin: 0;
+    }
+
+.service-edit,
+.service-toggle,
+.service-delete {
+    border: 1px solid transparent;
+    padding: 9px 13px;
+    border-radius: 7px;
+    font-size: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.service-edit {
+    background: #fff4d9;
+    color: #a16207;
+    border-color: #fde68a;
+}
+
+.service-toggle {
+    background: #e5f1ff;
+    color: #1267b1;
+}
+
+.service-delete {
+    background: #fee2e2;
+    color: #dc2626;
+    border-color: #fecaca;
+}
+
+    .service-delete:hover {
+        background: #dc2626;
+        color: #fff;
+    }
+
+.service-empty {
+    padding: 55px 20px;
+    text-align: center;
+    color: #64748b;
+}
+
+    .service-empty i {
+        font-size: 48px;
+        color: #9db8d1;
+    }
+
+    .service-empty h4 {
+        margin-top: 15px;
+        color: #123653;
+    }
+
+.service-footer {
+    padding-top: 20px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+/* MODALS */
+
+.service-modal {
+    border: none;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(18, 54, 83, .2);
+}
+
+    .service-modal .modal-header {
+        padding: 24px;
+        background: #f7faff;
+        border-bottom: 1px solid #e5edf5;
+    }
+
+        .service-modal .modal-header h5 {
+            color: #123653;
+            font-weight: 750;
+            margin: 0;
+        }
+
+    .service-modal .modal-body {
+        padding: 26px;
+    }
+
+    .service-modal .modal-footer {
+        padding: 20px 26px;
+        border-top: 1px solid #e5edf5;
+    }
+
+.service-field {
+    margin-bottom: 20px;
+}
+
+    .service-field label {
+        display: block;
+        margin-bottom: 9px;
+        color: #123653;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .service-field input,
+    .service-field textarea {
+        width: 100%;
+        padding: 13px 15px;
+        background: #f3f6fa;
+        border: 1px solid #d5e2ef;
+        border-radius: 10px;
+        color: #123653;
+        outline: none;
+    }
+
+        .service-field input:focus,
+        .service-field textarea:focus {
+            border-color: #1267b1;
+            box-shadow: 0 0 0 3px rgba(18, 103, 177, .08);
+        }
+
+.delete-warning-icon {
+    width: 80px;
+    height: 80px;
+    margin: 10px auto 22px;
+    background: #fee2e2;
+    color: #dc2626;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+}
+
+.service-modal h3 {
+    color: #123653;
+    font-weight: 750;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1000px) {
+    .service-stats {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 576px) {
+    .service-toolbar {
+        flex-wrap: wrap;
+    }
+
+        .service-toolbar input {
+            flex-basis: 100%;
+        }
+
+    .service-panel {
+        padding: 16px;
+    }
+}

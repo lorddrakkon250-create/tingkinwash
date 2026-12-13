@@ -1,0 +1,459 @@
+﻿@model IEnumerable<TingkinWash.Models.Booking>
+
+@{
+    ViewData["Title"] = "Sales & Reports";
+    Layout = "_AdminLayout";
+
+    var bookings = Model.ToList();
+
+    var totalSales = bookings.Sum(b => b.TotalPrice ?? 0);
+
+    var totalWeight = bookings.Sum(b => b.Weight ?? 0);
+
+    var pricedBookings = bookings
+        .Where(b => b.TotalPrice.HasValue)
+        .ToList();
+
+    var averageOrder = pricedBookings.Any()
+        ? totalSales / pricedBookings.Count
+        : 0m;
+
+    var salesByDate = bookings
+        .GroupBy(b => b.BookingDate.Date)
+        .OrderBy(g => g.Key)
+        .Select(g => new
+        {
+            Date = g.Key.ToString("MMM dd, yyyy"),
+            Amount = g.Sum(b => b.TotalPrice ?? 0)
+        })
+        .ToList();
+
+    var salesByService = bookings
+        .GroupBy(b => b.ServiceName)
+        .Select(g => new
+        {
+            Service = g.Key,
+            Amount = g.Sum(b => b.TotalPrice ?? 0)
+        })
+        .OrderByDescending(g => g.Amount)
+        .ToList();
+}
+
+<link rel="stylesheet"
+      href="~/css/admin-reports.css"
+      asp-append-version="true" />
+
+<div class="admin-header">
+
+    <div>
+        <h1>Sales & Reports</h1>
+        <p>Monitor your laundry business performance.</p>
+    </div>
+
+    <a asp-action="Export"
+       asp-route-fromDate="@ViewBag.FromDate"
+       asp-route-toDate="@ViewBag.ToDate"
+       class="report-primary">
+
+        <i class="bi bi-download"></i>
+        Export Report
+
+    </a>
+
+</div>
+
+<!-- DATE FILTER -->
+
+<div class="report-panel">
+
+    <form asp-action="Index"
+          method="get"
+          class="report-filter">
+
+        <div class="report-field">
+
+            <label>From Date</label>
+
+            <input type="date"
+                   name="fromDate"
+                   value="@ViewBag.FromDate" />
+
+        </div>
+
+        <div class="report-field">
+
+            <label>To Date</label>
+
+            <input type="date"
+                   name="toDate"
+                   value="@ViewBag.ToDate" />
+
+        </div>
+
+        <button type="submit" class="report-primary">
+
+            <i class="bi bi-funnel"></i>
+            Apply Filter
+
+        </button>
+
+        <a asp-action="Index" class="report-secondary">
+            Reset
+        </a>
+
+    </form>
+
+</div>
+
+<!-- STATISTICS -->
+
+<div class="report-stats">
+
+    <div class="report-stat">
+
+        <div class="report-icon green">
+            <i class="bi bi-wallet2"></i>
+        </div>
+
+        <span>Total Completed Booking Value</span>
+
+        <h2>₱@totalSales.ToString("N2")</h2>
+
+    </div>
+
+    <div class="report-stat">
+
+        <div class="report-icon blue">
+            <i class="bi bi-check-circle"></i>
+        </div>
+
+        <span>Completed Bookings</span>
+
+        <h2>@bookings.Count</h2>
+
+    </div>
+
+    <div class="report-stat">
+
+        <div class="report-icon orange">
+            <i class="bi bi-graph-up"></i>
+        </div>
+
+        <span>Average Priced Order</span>
+
+        <h2>₱@averageOrder.ToString("N2")</h2>
+
+    </div>
+
+    <div class="report-stat">
+
+        <div class="report-icon purple">
+            <i class="bi bi-box-seam"></i>
+        </div>
+
+        <span>Total Recorded Laundry Weight</span>
+
+        <h2>@totalWeight.ToString("N2") kg</h2>
+
+    </div>
+
+</div>
+
+<!-- REPORT CHARTS -->
+
+<div class="report-charts">
+
+    <div class="report-panel">
+
+        <h2>
+            <i class="bi bi-graph-up"></i>
+            Sales Performance
+        </h2>
+
+        <p>Completed booking values by booking date.</p>
+
+        @if (bookings.Any())
+        {
+            <div class="report-chart">
+                <canvas id="salesChart"></canvas>
+            </div>
+        }
+        else
+        {
+            <div class="report-empty">
+                <i class="bi bi-bar-chart"></i>
+                <p>No completed bookings available.</p>
+            </div>
+        }
+
+    </div>
+
+    <div class="report-panel">
+
+        <h2>
+            <i class="bi bi-pie-chart"></i>
+            Sales by Service
+        </h2>
+
+        <p>Booking value for each laundry service.</p>
+
+        @if (totalSales > 0)
+        {
+            <div class="report-chart">
+                <canvas id="serviceChart"></canvas>
+            </div>
+        }
+        else
+        {
+            <div class="report-empty">
+                <i class="bi bi-pie-chart"></i>
+                <p>No priced sales available.</p>
+            </div>
+        }
+
+    </div>
+
+</div>
+
+<!-- TRANSACTION TABLE -->
+
+<div class="report-panel">
+
+    <h2>Completed Booking Transactions</h2>
+
+    <p>View all completed laundry bookings.</p>
+
+    <div class="table-responsive">
+
+        <table class="admin-table report-table">
+
+            <thead>
+
+                <tr>
+                    <th>Booking ID</th>
+                    <th>Service</th>
+                    <th>Booking Date</th>
+                    <th>Weight</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                @if (!bookings.Any())
+                {
+                    <tr>
+                        <td colspan="6">
+
+                            <div class="report-empty">
+
+                                <i class="bi bi-receipt"></i>
+
+                                <h4>No transactions found</h4>
+
+                                <p>
+                                    Completed bookings will
+                                    appear here.
+                                </p>
+
+                            </div>
+
+                        </td>
+                    </tr>
+                }
+
+                @foreach (var booking in bookings)
+                {
+                    <tr>
+
+                        <td>
+                            <strong>
+                                #@booking.BookingId.ToString("D4")
+                            </strong>
+                        </td>
+
+                        <td>@booking.ServiceName</td>
+
+                        <td>
+                            @booking.BookingDate.ToString("MMM dd, yyyy")
+                        </td>
+
+                        <td>
+                            @(booking.Weight.HasValue
+                                ? booking.Weight.Value.ToString("N2") + " kg"
+                                : "Not recorded")
+                        </td>
+
+                        <td>
+                            @(booking.TotalPrice.HasValue
+                                ? "₱" + booking.TotalPrice.Value.ToString("N2")
+                                : "Not priced")
+                        </td>
+
+                        <td>
+                            <span class="report-completed">
+                                Completed
+                            </span>
+                        </td>
+
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="report-total">
+
+        <span>Total Completed Booking Value</span>
+
+        <strong>₱@totalSales.ToString("N2")</strong>
+
+    </div>
+
+</div>
+
+@section Scripts {
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+
+    <script>
+
+        const salesLabels =
+                    @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+                            salesByDate.Select(s => s.Date)));
+
+        const salesValues =
+                    @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+                            salesByDate.Select(s => s.Amount)));
+
+        const serviceLabels =
+                    @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+                            salesByService.Select(s => s.Service)));
+
+        const serviceValues =
+                    @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+                            salesByService.Select(s => s.Amount)));
+
+        if (typeof Chart !== "undefined") {
+
+            const salesCanvas =
+                document.getElementById("salesChart");
+
+            if (salesCanvas) {
+
+                new Chart(salesCanvas, {
+
+                    type: "bar",
+
+                    data: {
+
+                        labels: salesLabels,
+
+                        datasets: [{
+
+                            label: "Booking Value",
+
+                            data: salesValues,
+
+                            backgroundColor: "#1267B1",
+
+                            borderRadius: 7
+
+                        }]
+
+                    },
+
+                    options: {
+
+                        responsive: true,
+
+                        maintainAspectRatio: false,
+
+                        plugins: {
+
+                            legend: {
+                                display: false
+                            }
+
+                        },
+
+                        scales: {
+
+                            y: {
+                                beginAtZero: true
+                            }
+
+                        }
+
+                    }
+
+                });
+
+            }
+
+            const serviceCanvas =
+                document.getElementById("serviceChart");
+
+            if (serviceCanvas) {
+
+                new Chart(serviceCanvas, {
+
+                    type: "doughnut",
+
+                    data: {
+
+                        labels: serviceLabels,
+
+                        datasets: [{
+
+                            data: serviceValues,
+
+                            backgroundColor: [
+
+                                "#1267B1",
+                                "#38BDF8",
+                                "#22C55E",
+                                "#F59E0B",
+                                "#8B5CF6",
+                                "#94A3B8"
+
+                            ],
+
+                            borderWidth: 0
+
+                        }]
+
+                    },
+
+                    options: {
+
+                        responsive: true,
+
+                        maintainAspectRatio: false,
+
+                        cutout: "65%",
+
+                        plugins: {
+
+                            legend: {
+                                position: "bottom"
+                            }
+
+                        }
+
+                    }
+
+                });
+
+            }
+
+        }
+
+    </script>
+
+}

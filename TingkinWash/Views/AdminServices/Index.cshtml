@@ -1,0 +1,549 @@
+﻿@model IEnumerable<TingkinWash.Models.LaundryService>
+
+@{
+    ViewData["Title"] = "Laundry Services";
+    Layout = "_AdminLayout";
+
+    var services = Model.ToList();
+}
+
+<link rel="stylesheet"
+      href="~/css/admin-services.css"
+      asp-append-version="true" />
+
+<div class="admin-header">
+    <div>
+        <h1>Laundry Services</h1>
+        <p>Manage laundry services, pricing and availability.</p>
+    </div>
+
+    <button class="service-primary"
+            data-bs-toggle="modal"
+            data-bs-target="#addServiceModal">
+        <i class="bi bi-plus-lg"></i>
+        Add Service
+    </button>
+</div>
+
+<!-- STATISTICS -->
+
+<div class="service-stats">
+
+    <div class="service-stat">
+        <div class="service-icon blue">
+            <i class="bi bi-stack"></i>
+        </div>
+
+        <div>
+            <span>Total Services</span>
+            <h2>@ViewBag.TotalServices</h2>
+        </div>
+    </div>
+
+    <div class="service-stat">
+        <div class="service-icon green">
+            <i class="bi bi-check-circle"></i>
+        </div>
+
+        <div>
+            <span>Available Services</span>
+            <h2>@ViewBag.AvailableServices</h2>
+        </div>
+    </div>
+
+    <div class="service-stat">
+        <div class="service-icon red">
+            <i class="bi bi-x-circle"></i>
+        </div>
+
+        <div>
+            <span>Unavailable Services</span>
+            <h2>@ViewBag.UnavailableServices</h2>
+        </div>
+    </div>
+
+</div>
+
+<!-- SERVICE MANAGEMENT -->
+
+<div class="service-panel">
+
+    <h2>Service Management</h2>
+    <p>Manage your available laundry services.</p>
+
+    <form asp-action="Index"
+          method="get"
+          class="service-toolbar">
+
+        <input type="text"
+               name="search"
+               value="@ViewBag.Search"
+               placeholder="Search laundry services..." />
+
+        <button type="submit" class="service-primary">
+            <i class="bi bi-search"></i>
+            Search
+        </button>
+
+        <a asp-action="Index" class="service-secondary">
+            Reset
+        </a>
+
+    </form>
+
+    <div class="table-responsive">
+
+        <table class="admin-table service-table">
+
+            <thead>
+                <tr>
+                    <th>Service Name</th>
+                    <th>Description</th>
+                    <th>Price / kg</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @if (!services.Any())
+                {
+                    <tr>
+                        <td colspan="5">
+                            <div class="service-empty">
+                                <i class="bi bi-stack"></i>
+                                <h4>No services found</h4>
+                                <p>Add your first laundry service.</p>
+                            </div>
+                        </td>
+                    </tr>
+                }
+
+                @foreach (var service in services)
+                {
+                    <tr>
+
+                        <td>
+                            <div class="service-name">
+                                <div class="service-avatar">
+                                    <i class="bi bi-droplet"></i>
+                                </div>
+
+                                <strong>
+                                    @service.ServiceName
+                                </strong>
+                            </div>
+                        </td>
+
+                        <td>@service.Description</td>
+
+                        <td>
+                            <strong>
+                                ₱@service.PricePerKg.ToString("N2")
+                            </strong>
+                        </td>
+
+                        <td>
+                            @if (service.IsAvailable)
+                            {
+                                <span class="service-status available">
+                                    Available
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="service-status unavailable">
+                                    Unavailable
+                                </span>
+                            }
+                        </td>
+
+                        <td>
+
+                            <div class="service-actions">
+
+                                <button type="button"
+                                        class="service-edit"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#editServiceModal"
+                                        data-id="@service.ServiceId"
+                                        data-name="@service.ServiceName"
+                                        data-description="@service.Description"
+                                        data-price="@service.PricePerKg.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                        data-available="@service.IsAvailable.ToString().ToLowerInvariant()"
+                                        onclick="editService(this)">
+
+                                    <i class="bi bi-pencil-square"></i>
+                                    Edit
+
+                                </button>
+
+                                <form asp-action="ToggleStatus"
+                                      asp-route-id="@service.ServiceId"
+                                      method="post">
+
+                                    @Html.AntiForgeryToken()
+
+                                    <button type="submit"
+                                            class="service-toggle">
+
+                                        @(service.IsAvailable
+                                            ? "Disable"
+                                            : "Enable")
+
+                                    </button>
+
+                                </form>
+
+                                <button type="button"
+                                        class="service-delete"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#deleteServiceModal"
+                                        data-id="@service.ServiceId"
+                                        data-name="@service.ServiceName"
+                                        onclick="deleteService(this)">
+
+                                    <i class="bi bi-trash"></i>
+
+                                </button>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="service-footer">
+        Showing @services.Count service(s)
+    </div>
+
+</div>
+
+<!-- ADD SERVICE MODAL -->
+
+<div class="modal fade"
+     id="addServiceModal"
+     tabindex="-1"
+     aria-labelledby="addServiceTitle"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content service-modal">
+
+            <div class="modal-header">
+
+                <h5 id="addServiceTitle">
+                    Add Laundry Service
+                </h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close">
+                </button>
+
+            </div>
+
+            <form asp-action="Create" method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div class="modal-body">
+
+                    <div class="service-field">
+                        <label>Service Name</label>
+
+                        <input name="ServiceName"
+                               maxlength="100"
+                               placeholder="e.g. Wash & Fold"
+                               required />
+                    </div>
+
+                    <div class="service-field">
+                        <label>Description</label>
+
+                        <textarea name="Description"
+                                  rows="4"
+                                  maxlength="500"
+                                  placeholder="Enter service description"
+                                  required></textarea>
+                    </div>
+
+                    <div class="service-field">
+                        <label>Price Per Kilogram (₱)</label>
+
+                        <input type="number"
+                               name="PricePerKg"
+                               min="0.01"
+                               max="100000"
+                               step="0.01"
+                               required />
+                    </div>
+
+                    <div class="form-check form-switch">
+
+                        <input type="checkbox"
+                               class="form-check-input"
+                               name="IsAvailable"
+                               value="true"
+                               id="addAvailable"
+                               checked />
+
+                        <input type="hidden"
+                               name="IsAvailable"
+                               value="false" />
+
+                        <label for="addAvailable">
+                            Available for booking
+                        </label>
+
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="service-secondary"
+                            data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+
+                    <button type="submit"
+                            class="service-primary">
+                        Add Service
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- EDIT SERVICE MODAL -->
+
+<div class="modal fade"
+     id="editServiceModal"
+     tabindex="-1"
+     aria-labelledby="editServiceTitle"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content service-modal">
+
+            <div class="modal-header">
+
+                <h5 id="editServiceTitle">
+                    Edit Laundry Service
+                </h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close">
+                </button>
+
+            </div>
+
+            <form asp-action="Edit" method="post">
+
+                @Html.AntiForgeryToken()
+
+                <input type="hidden"
+                       name="id"
+                       id="editId" />
+
+                <div class="modal-body">
+
+                    <div class="service-field">
+
+                        <label>Service Name</label>
+
+                        <input name="ServiceName"
+                               id="editName"
+                               maxlength="100"
+                               required />
+
+                    </div>
+
+                    <div class="service-field">
+
+                        <label>Description</label>
+
+                        <textarea name="Description"
+                                  id="editDescription"
+                                  maxlength="500"
+                                  rows="4"
+                                  required></textarea>
+
+                    </div>
+
+                    <div class="service-field">
+
+                        <label>Price Per Kilogram (₱)</label>
+
+                        <input type="number"
+                               name="PricePerKg"
+                               id="editPrice"
+                               min="0.01"
+                               max="100000"
+                               step="0.01"
+                               required />
+
+                    </div>
+
+                    <div class="form-check form-switch">
+
+                        <input type="checkbox"
+                               class="form-check-input"
+                               name="IsAvailable"
+                               value="true"
+                               id="editAvailable" />
+
+                        <input type="hidden"
+                               name="IsAvailable"
+                               value="false" />
+
+                        <label for="editAvailable">
+                            Available for booking
+                        </label>
+
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="service-secondary"
+                            data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+
+                    <button type="submit"
+                            class="service-primary">
+                        Save Changes
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- DELETE CONFIRMATION MODAL -->
+
+<div class="modal fade"
+     id="deleteServiceModal"
+     tabindex="-1"
+     aria-labelledby="deleteServiceTitle"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content service-modal">
+
+            <form asp-action="Delete" method="post">
+
+                @Html.AntiForgeryToken()
+
+                <input type="hidden"
+                       name="id"
+                       id="deleteId" />
+
+                <div class="modal-body text-center p-4">
+
+                    <div class="delete-warning-icon">
+                        <i class="bi bi-trash"></i>
+                    </div>
+
+                    <h3 id="deleteServiceTitle">
+                        Delete Service?
+                    </h3>
+
+                    <p>
+                        Are you sure you want to delete
+                        <strong id="deleteName"></strong>?
+                    </p>
+
+                    <p class="text-muted">
+                        This action cannot be undone.
+                    </p>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="service-secondary"
+                            data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+
+                    <button type="submit"
+                            class="service-danger">
+                        Delete Service
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+
+    <script>
+
+        function editService(button) {
+
+            document.getElementById("editId").value =
+                button.dataset.id;
+
+            document.getElementById("editName").value =
+                button.dataset.name;
+
+            document.getElementById("editDescription").value =
+                button.dataset.description;
+
+            document.getElementById("editPrice").value =
+                button.dataset.price;
+
+            document.getElementById("editAvailable").checked =
+                button.dataset.available === "true";
+        }
+
+        function deleteService(button) {
+
+            document.getElementById("deleteId").value =
+                button.dataset.id;
+
+            document.getElementById("deleteName").textContent =
+                button.dataset.name;
+        }
+
+    </script>
+
+}

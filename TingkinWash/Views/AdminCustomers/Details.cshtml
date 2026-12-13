@@ -1,0 +1,352 @@
+﻿@model TingkinWash.Models.ApplicationUser
+@using TingkinWash.Models
+@using System.Linq
+
+@{
+    ViewData["Title"] = "Customer Details";
+    Layout = "_AdminLayout";
+
+    var bookings = ViewBag.Bookings as IEnumerable<Booking>
+        ?? Enumerable.Empty<Booking>();
+
+    var totalBookings = bookings.Count();
+
+    var pendingBookings = bookings.Count(
+        b => b.Status == "Pending");
+
+    var completedBookings = bookings.Count(
+        b => b.Status == "Completed");
+
+    var totalValue = bookings
+        .Where(b => b.Status == "Completed")
+        .Sum(b => b.TotalPrice ?? 0m);
+
+    var disabled = Model.LockoutEnd.HasValue &&
+        Model.LockoutEnd.Value > DateTimeOffset.UtcNow;
+
+    var initial = string.IsNullOrWhiteSpace(Model.FullName)
+        ? "C"
+        : Model.FullName.Substring(0, 1).ToUpper();
+}
+
+<link rel="stylesheet"
+      href="~/css/admin-customers.css"
+      asp-append-version="true" />
+
+<div class="cd-page">
+
+    <a asp-controller="AdminCustomers"
+       asp-action="Index"
+       class="cd-back">
+
+        <i class="bi bi-arrow-left"></i>
+        Back to Customers
+
+    </a>
+
+    <div class="admin-header">
+        <div>
+            <h1>Customer Details</h1>
+            <p>View customer information and booking history.</p>
+        </div>
+
+        <a asp-action="Edit"
+           asp-route-id="@Model.Id"
+           class="cd-edit-button">
+
+            <i class="bi bi-pencil-square"></i>
+            Edit Customer
+
+        </a>
+    </div>
+
+    <!-- CUSTOMER PROFILE -->
+
+    <div class="cd-profile">
+
+        <div class="cd-avatar">
+            @initial
+        </div>
+
+        <div class="cd-profile-info">
+
+            <h2>@Model.FullName</h2>
+
+            <p>@Model.Email</p>
+
+            @if (disabled)
+            {
+                <span class="cd-status disabled">
+                    Disabled Account
+                </span>
+            }
+            else
+            {
+                <span class="cd-status active">
+                    Active Account
+                </span>
+            }
+
+        </div>
+
+    </div>
+
+    <!-- CUSTOMER STATISTICS -->
+
+    <div class="cd-stats">
+
+        <div class="cd-stat">
+
+            <div class="cd-stat-icon">
+                <i class="bi bi-calendar-check"></i>
+            </div>
+
+            <span>Total Bookings</span>
+
+            <h2>@totalBookings</h2>
+
+        </div>
+
+        <div class="cd-stat">
+
+            <div class="cd-stat-icon orange">
+                <i class="bi bi-clock-history"></i>
+            </div>
+
+            <span>Pending Bookings</span>
+
+            <h2>@pendingBookings</h2>
+
+        </div>
+
+        <div class="cd-stat">
+
+            <div class="cd-stat-icon green">
+                <i class="bi bi-check-circle"></i>
+            </div>
+
+            <span>Completed Bookings</span>
+
+            <h2>@completedBookings</h2>
+
+        </div>
+
+        <div class="cd-stat">
+
+            <div class="cd-stat-icon">
+                <i class="bi bi-wallet2"></i>
+            </div>
+
+            <span>Total Completed Booking Value</span>
+
+            <h2>₱@(totalValue.ToString("N2"))</h2>
+
+        </div>
+
+    </div>
+
+    <!-- PERSONAL INFORMATION -->
+
+    <div class="cd-card">
+
+        <h2>
+            <i class="bi bi-person-circle"></i>
+            Personal Information
+        </h2>
+
+        <div class="cd-info-grid">
+
+            <div class="cd-info">
+                <span>First Name</span>
+                <strong>@Model.FirstName</strong>
+            </div>
+
+            <div class="cd-info">
+                <span>Last Name</span>
+                <strong>@Model.LastName</strong>
+            </div>
+
+            <div class="cd-info">
+                <span>Email Address</span>
+                <strong>@Model.Email</strong>
+            </div>
+
+            <div class="cd-info">
+                <span>Phone Number</span>
+                <strong>
+                    @(Model.PhoneNumber ?? "Not provided")
+                </strong>
+            </div>
+
+            <div class="cd-info">
+                <span>Username</span>
+                <strong>@Model.UserName</strong>
+            </div>
+
+            <div class="cd-info">
+                <span>Account Status</span>
+
+                <strong>
+                    @(disabled ? "Disabled" : "Active")
+                </strong>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- BOOKING HISTORY -->
+
+    <div class="cd-card">
+
+        <h2>
+            <i class="bi bi-clock-history"></i>
+            Booking History
+        </h2>
+
+        <p class="cd-description">
+            All laundry bookings submitted by this customer.
+        </p>
+
+        <div class="table-responsive">
+
+            <table class="admin-table">
+
+                <thead>
+                    <tr>
+                        <th>Booking ID</th>
+                        <th>Service</th>
+                        <th>Pickup Date</th>
+                        <th>Weight</th>
+                        <th>Total Price</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @if (bookings.Any())
+                    {
+                        @foreach (var booking in bookings)
+                        {
+                            <tr>
+
+                                <td>
+                                    <strong>
+                                        #@booking.BookingId.ToString("D4")
+                                    </strong>
+                                </td>
+
+                                <td>@booking.ServiceName</td>
+
+                                <td>
+                                    @booking.PickupDate.ToString("MMM dd, yyyy")
+                                </td>
+
+                                <td>
+                                    @(booking.Weight.HasValue
+                                        ? booking.Weight.Value.ToString("N2") + " kg"
+                                        : "Not yet weighed")
+                                </td>
+
+                                <td>
+                                    @(booking.TotalPrice.HasValue
+                                        ? "₱" + booking.TotalPrice.Value.ToString("N2")
+                                        : "Not yet priced")
+                                </td>
+
+                                <td>
+                                    <span class="cd-booking-status @booking.Status.ToLower().Replace(" ", "-")">
+
+                                        @booking.Status
+
+                                    </span>
+                                </td>
+
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6">
+
+                                <div class="cd-empty">
+
+                                    <i class="bi bi-calendar-x"></i>
+
+                                    <h4>No bookings yet</h4>
+
+                                    <p>
+                                        This customer has not submitted
+                                        any laundry bookings.
+                                    </p>
+
+                                </div>
+
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- ACCOUNT MANAGEMENT -->
+
+    <div class="cd-card">
+
+        <h2>
+            <i class="bi bi-shield-check"></i>
+            Account Management
+        </h2>
+
+        <p class="cd-description">
+            Manage the customer's access to TingkinWash.
+        </p>
+
+        @if (disabled)
+        {
+            <form asp-action="Enable"
+                  asp-route-id="@Model.Id"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <button type="submit"
+                        class="cd-enable-button">
+
+                    <i class="bi bi-person-check"></i>
+                    Enable Account
+
+                </button>
+
+            </form>
+        }
+        else
+        {
+            <form asp-action="Disable"
+                  asp-route-id="@Model.Id"
+                  method="post"
+                  onsubmit="return confirm('Are you sure you want to disable this customer account?');">
+
+                @Html.AntiForgeryToken()
+
+                <button type="submit"
+                        class="cd-disable-button">
+
+                    <i class="bi bi-person-x"></i>
+                    Disable Account
+
+                </button>
+
+            </form>
+        }
+
+    </div>
+
+</div>

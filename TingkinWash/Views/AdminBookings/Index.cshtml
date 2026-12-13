@@ -1,0 +1,251 @@
+﻿@model IEnumerable<TingkinWash.Models.Booking>
+
+@{
+    ViewData["Title"] = "Booking Management";
+    Layout = "_AdminLayout";
+
+    var bookings = Model.ToList();
+
+    var customerNames =
+        ViewBag.CustomerNames as Dictionary<string, string>
+        ?? new Dictionary<string, string>();
+
+    var statuses = ViewBag.Statuses as string[]
+        ?? Array.Empty<string>();
+}
+
+<link rel="stylesheet"
+      href="~/css/admin-bookings.css"
+      asp-append-version="true" />
+
+<div class="bm-page">
+
+    <div class="admin-header">
+        <div>
+            <span class="bm-label">ORDER MANAGEMENT</span>
+
+            <h1>Booking Management</h1>
+
+            <p>Monitor and manage customer laundry orders.</p>
+        </div>
+
+        <div class="bm-admin">
+            <i class="bi bi-person-circle"></i>
+            Administrator
+        </div>
+    </div>
+
+    <!-- STATISTICS -->
+
+    <div class="bm-stats">
+
+        <div class="bm-stat">
+            <div class="bm-icon blue">
+                <i class="bi bi-calendar-check"></i>
+            </div>
+
+            <div>
+                <span>Total Bookings</span>
+                <h2>@ViewBag.TotalBookings</h2>
+            </div>
+        </div>
+
+        <div class="bm-stat">
+            <div class="bm-icon orange">
+                <i class="bi bi-clock-history"></i>
+            </div>
+
+            <div>
+                <span>Pending</span>
+                <h2>@ViewBag.PendingBookings</h2>
+            </div>
+        </div>
+
+        <div class="bm-stat">
+            <div class="bm-icon blue">
+                <i class="bi bi-arrow-repeat"></i>
+            </div>
+
+            <div>
+                <span>Processing</span>
+                <h2>@ViewBag.ProcessingBookings</h2>
+            </div>
+        </div>
+
+        <div class="bm-stat">
+            <div class="bm-icon green">
+                <i class="bi bi-check-circle"></i>
+            </div>
+
+            <div>
+                <span>Completed</span>
+                <h2>@ViewBag.CompletedBookings</h2>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- BOOKING TABLE -->
+
+    <div class="bm-panel">
+
+        <div class="bm-heading">
+            <h2>Customer Bookings</h2>
+            <p>Manage laundry bookings and update order details.</p>
+        </div>
+
+        <!-- SEARCH AND FILTER -->
+
+        <form asp-action="Index"
+              method="get"
+              class="bm-toolbar">
+
+            <div class="bm-search">
+                <i class="bi bi-search"></i>
+
+                <input type="text"
+                       name="search"
+                       value="@ViewBag.Search"
+                       placeholder="Search booking, customer or service..." />
+            </div>
+
+            <select name="status" class="bm-select">
+
+                <option value="All">All Status</option>
+
+                @foreach (var status in statuses)
+                {
+                    <option value="@status"
+                            selected="@(ViewBag.Status == status)">
+                        @status
+                    </option>
+                }
+
+            </select>
+
+            <button type="submit" class="bm-btn">
+                Search
+            </button>
+
+            <a asp-action="Index" class="bm-reset">
+                Reset
+            </a>
+
+        </form>
+
+        <div class="table-responsive">
+
+            <table class="bm-table">
+
+                <thead>
+                    <tr>
+                        <th>Booking ID</th>
+                        <th>Customer</th>
+                        <th>Service</th>
+                        <th>Pickup Schedule</th>
+                        <th>Weight</th>
+                        <th>Total Price</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @if (!bookings.Any())
+                    {
+                        <tr>
+                            <td colspan="8">
+
+                                <div class="bm-empty">
+                                    <i class="bi bi-calendar-x"></i>
+                                    <h4>No bookings found</h4>
+                                    <p>
+                                        Customer bookings will appear here.
+                                    </p>
+                                </div>
+
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var booking in bookings)
+                        {
+                            var customerName =
+                                customerNames.TryGetValue(
+                                    booking.UserId, out var name)
+                                ? name
+                                : "Unknown Customer";
+
+                            <tr>
+
+                                <td>
+                                    <strong class="bm-id">
+                                        #@booking.BookingId.ToString("D4")
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    <strong>@customerName</strong>
+                                </td>
+
+                                <td>@booking.ServiceName</td>
+
+                                <td>
+                                    @booking.PickupDate.ToString("MMM dd, yyyy")
+
+                                    <small class="bm-time">
+                                        @DateTime.Today.Add(booking.PickupTime).ToString("hh:mm tt")
+                                    </small>
+                                </td>
+
+                                <td>
+                                    @(booking.Weight.HasValue
+                                        ? booking.Weight.Value.ToString("N2") + " kg"
+                                        : "Not yet set")
+                                </td>
+
+                                <td>
+                                    @(booking.TotalPrice.HasValue
+                                        ? "₱" + booking.TotalPrice.Value.ToString("N2")
+                                        : "Not yet set")
+                                </td>
+
+                                <td>
+                                    <span class="bm-status @booking.Status.ToLower().Replace(" ", "-")">
+                                        @booking.Status
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <a asp-action="Edit"
+                                       asp-route-id="@booking.BookingId"
+                                       class="bm-manage">
+
+                                        <i class="bi bi-pencil-square"></i>
+
+                                        @(booking.Status == "Completed" ||
+                                          booking.Status == "Cancelled"
+                                            ? "View" : "Manage")
+
+                                    </a>
+                                </td>
+
+                            </tr>
+                        }
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="bm-footer">
+            Showing @bookings.Count booking(s)
+        </div>
+
+    </div>
+
+</div>

@@ -1,0 +1,288 @@
+﻿@model TingkinWash.ViewModels.AdminDashboardViewModel
+
+@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "_AdminLayout";
+}
+
+<div class="admin-header">
+    <div>
+        <h1>Dashboard Overview</h1>
+        <p>Monitor and manage your laundry business.</p>
+    </div>
+
+    <div class="admin-user">
+        <i class="bi bi-person-circle"></i>
+        Administrator
+    </div>
+</div>
+
+<div class="admin-welcome">
+    <div>
+        <span>TINGKINWASH MANAGEMENT SYSTEM</span>
+        <h2>Welcome back, Administrator!</h2>
+        <p>Here is what is happening with your laundry business.</p>
+    </div>
+
+    <i class="bi bi-speedometer2 welcome-icon"></i>
+</div>
+
+<div class="admin-stats">
+
+    <div class="admin-stat-card">
+        <div class="stat-icon blue">
+            <i class="bi bi-people"></i>
+        </div>
+        <h3>Total Customers</h3>
+        <h2>@Model.TotalCustomers</h2>
+        <small>Registered customers</small>
+    </div>
+
+    <div class="admin-stat-card">
+        <div class="stat-icon blue">
+            <i class="bi bi-calendar-check"></i>
+        </div>
+        <h3>Total Bookings</h3>
+        <h2>@Model.TotalBookings</h2>
+        <small>All laundry bookings</small>
+    </div>
+
+    <div class="admin-stat-card">
+        <div class="stat-icon orange">
+            <i class="bi bi-clock-history"></i>
+        </div>
+        <h3>Pending Bookings</h3>
+        <h2>@Model.PendingBookings</h2>
+        <small>Waiting for confirmation</small>
+    </div>
+
+    <div class="admin-stat-card">
+        <div class="stat-icon green">
+            <i class="bi bi-check-circle"></i>
+        </div>
+        <h3>Completed Bookings</h3>
+        <h2>@Model.CompletedBookings</h2>
+        <small>Successfully completed</small>
+    </div>
+
+    <div class="admin-stat-card sales">
+        <div class="stat-icon green">
+            <i class="bi bi-wallet2"></i>
+        </div>
+        <h3>Total Sales</h3>
+        <h2>₱@Model.TotalSales.ToString("N2")</h2>
+        <small>Completed booking value</small>
+    </div>
+
+</div>
+
+<div class="admin-activities">
+
+    <div class="section-header">
+        <h2>
+            <i class="bi bi-calendar-week"></i>
+            Recent Booking Activities
+        </h2>
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="admin-table">
+
+            <thead>
+                <tr>
+                    <th>Booking ID</th>
+                    <th>Customer</th>
+                    <th>Service</th>
+                    <th>Date</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @if (Model.RecentBookings.Any())
+                {
+                    @foreach (var booking in Model.RecentBookings)
+                    {
+                        <tr>
+                            <td>
+                                <strong>
+                                    #@booking.BookingId.ToString("D4")
+                                </strong>
+                            </td>
+
+                            <td>@booking.CustomerName</td>
+
+                            <td>@booking.ServiceName</td>
+
+                            <td>
+                                @booking.BookingDate.ToString("MMM dd, yyyy")
+                            </td>
+
+                            <td>
+                                @(booking.Amount.HasValue
+                                    ? "₱" + booking.Amount.Value.ToString("N2")
+                                    : "Not yet priced")
+                            </td>
+
+                            <td>
+                                <span class="booking-status
+                                    @booking.Status.ToLower().Replace(" ", "-")">
+                                    @booking.Status
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6">
+                            <div class="admin-empty">
+                                <i class="bi bi-calendar-x"></i>
+                                <h4>No bookings yet</h4>
+                                <p>
+                                    Customer bookings will appear here.
+                                </p>
+                            </div>
+                        </td>
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<div class="dashboard-bottom">
+
+    <div class="admin-activities">
+
+        <div class="section-header">
+            <h2>
+                <i class="bi bi-graph-up"></i>
+                Sales Overview
+            </h2>
+        </div>
+
+        <p class="text-muted">
+            Completed booking values by booking date
+        </p>
+
+        <div class="chart-container">
+            <canvas id="salesChart"></canvas>
+        </div>
+
+    </div>
+
+    <div class="admin-activities">
+
+        <div class="section-header">
+            <h2>
+                <i class="bi bi-pie-chart"></i>
+                Booking Summary
+            </h2>
+        </div>
+
+        <div class="chart-container">
+            <canvas id="bookingChart"></canvas>
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+
+    <script>
+
+        const salesLabels =
+                    @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.SalesLabels));
+
+        const salesValues =
+                    @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.SalesValues));
+
+        new Chart(document.getElementById('salesChart'), {
+            type: 'line',
+            data: {
+                labels: salesLabels,
+                datasets: [{
+                    label: 'Booking Value',
+                    data: salesValues,
+                    borderColor: '#1267B1',
+                    backgroundColor: 'rgba(18,103,177,0.12)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+
+        new Chart(document.getElementById('bookingChart'), {
+            type: 'doughnut',
+            data: {
+                labels: [
+                    'Pending',
+                    'Processing',
+                    'Completed',
+                    'Cancelled',
+                    'Other'
+                ],
+                datasets: [{
+                    data: [
+                                @Model.PendingBookings,
+                                @Model.ProcessingBookings,
+                                @Model.CompletedBookings,
+                                @Model.CancelledBookings,
+                                @(Model.TotalBookings -
+                                    Model.PendingBookings -
+                                    Model.ProcessingBookings -
+                                    Model.CompletedBookings -
+                                    Model.CancelledBookings)
+                            ],
+                    backgroundColor: [
+                        '#F59E0B',
+                        '#1267B1',
+                        '#22C55E',
+                        '#EF4444',
+                        '#94A3B8'
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '70%',
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+
+    </script>
+}

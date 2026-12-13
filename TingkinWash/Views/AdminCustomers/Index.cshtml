@@ -1,0 +1,540 @@
+﻿@model IEnumerable<TingkinWash.Models.ApplicationUser>
+
+@{
+    ViewData["Title"] = "Customers";
+    Layout = "_AdminLayout";
+
+    var customers = Model.ToList();
+}
+
+<link rel="stylesheet"
+      href="~/css/admin-customers.css"
+      asp-append-version="true" />
+
+<!-- PAGE HEADER -->
+
+<div class="admin-header">
+
+    <div>
+        <h1>Customer Management</h1>
+        <p>View and manage your registered customers.</p>
+    </div>
+
+    <div class="admin-user">
+        <i class="bi bi-person-circle"></i>
+        Administrator
+    </div>
+
+</div>
+
+<!-- CUSTOMER STATISTICS -->
+
+<div class="customer-stats">
+
+    <div class="customer-stat">
+
+        <div class="customer-stat-icon blue">
+            <i class="bi bi-people"></i>
+        </div>
+
+        <div>
+            <span>Total Customers</span>
+            <h2>@ViewBag.TotalCustomers</h2>
+            <small>Registered customers</small>
+        </div>
+
+    </div>
+
+    <div class="customer-stat">
+
+        <div class="customer-stat-icon green">
+            <i class="bi bi-person-check"></i>
+        </div>
+
+        <div>
+            <span>Active Customers</span>
+            <h2>@ViewBag.ActiveCustomers</h2>
+            <small>Active accounts</small>
+        </div>
+
+    </div>
+
+    <div class="customer-stat">
+
+        <div class="customer-stat-icon red">
+            <i class="bi bi-person-x"></i>
+        </div>
+
+        <div>
+            <span>Disabled Customers</span>
+            <h2>@ViewBag.DisabledCustomers</h2>
+            <small>Restricted accounts</small>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- CUSTOMER MANAGEMENT TABLE -->
+
+<div class="admin-activities">
+
+    <div class="customer-heading">
+
+        <div>
+            <h2>
+                <i class="bi bi-people"></i>
+                Registered Customers
+            </h2>
+
+            <p>
+                Manage customer information and accounts.
+            </p>
+        </div>
+
+    </div>
+
+    <!-- SEARCH BAR -->
+
+    <form asp-controller="AdminCustomers"
+          asp-action="Index"
+          method="get"
+          class="customer-toolbar">
+
+        <div class="customer-search">
+
+            <i class="bi bi-search"></i>
+
+            <input type="text"
+                   name="search"
+                   value="@ViewBag.Search"
+                   placeholder="Search name, email or phone..." />
+
+        </div>
+
+        <button type="submit" class="admin-btn">
+            <i class="bi bi-search"></i>
+            Search
+        </button>
+
+        <a asp-controller="AdminCustomers"
+           asp-action="Index"
+           class="customer-reset">
+
+            <i class="bi bi-arrow-clockwise"></i>
+            Reset
+
+        </a>
+
+    </form>
+
+    <!-- CUSTOMER TABLE -->
+
+    <div class="table-responsive">
+
+        <table class="admin-table customer-table">
+
+            <thead>
+
+                <tr>
+                    <th>Customer Name</th>
+                    <th>Email Address</th>
+                    <th>Phone Number</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                @if (!customers.Any())
+                {
+                    <tr>
+
+                        <td colspan="5">
+
+                            <div class="admin-empty">
+
+                                <i class="bi bi-people"></i>
+
+                                <h4>No customers found</h4>
+
+                                <p>
+                                    Registered customers will
+                                    appear here.
+                                </p>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var customer in customers)
+                    {
+                        var disabled =
+                            customer.LockoutEnd.HasValue &&
+                            customer.LockoutEnd.Value >
+                            DateTimeOffset.UtcNow;
+
+                        var initial =
+                            string.IsNullOrWhiteSpace(customer.FullName)
+                            ? "C"
+                            : customer.FullName.Substring(0, 1).ToUpper();
+
+                        <tr>
+
+                            <!-- CUSTOMER NAME -->
+
+                            <td>
+
+                                <div class="customer-name">
+
+                                    <div class="customer-avatar">
+                                        @initial
+                                    </div>
+
+                                    <div>
+
+                                        <strong>
+                                            @customer.FullName
+                                        </strong>
+
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+                            <!-- EMAIL -->
+
+                            <td>
+                                @customer.Email
+                            </td>
+
+                            <!-- PHONE NUMBER -->
+
+                            <td>
+                                @(customer.PhoneNumber ?? "Not provided")
+                            </td>
+
+                            <!-- CUSTOMER STATUS -->
+
+                            <td>
+
+                                @if (disabled)
+                                {
+                                    <span class="customer-status disabled">
+
+                                        <i class="bi bi-circle-fill"></i>
+                                        Disabled
+
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="customer-status active">
+
+                                        <i class="bi bi-circle-fill"></i>
+                                        Active
+
+                                    </span>
+                                }
+
+                            </td>
+
+                            <!-- ACTION BUTTONS -->
+
+                            <td>
+
+                                <div class="customer-actions">
+
+                                    <!-- VIEW CUSTOMER -->
+
+                                    <a asp-controller="AdminCustomers"
+                                       asp-action="Details"
+                                       asp-route-id="@customer.Id"
+                                       class="customer-action view">
+
+                                        <i class="bi bi-eye"></i>
+                                        View
+
+                                    </a>
+
+                                    <!-- EDIT CUSTOMER -->
+
+                                    <a asp-controller="AdminCustomers"
+                                       asp-action="Edit"
+                                       asp-route-id="@customer.Id"
+                                       class="customer-action edit">
+
+                                        <i class="bi bi-pencil-square"></i>
+                                        Edit
+
+                                    </a>
+
+                                    @if (disabled)
+                                    {
+                                        <!-- ENABLE CUSTOMER -->
+
+                                        <form asp-controller="AdminCustomers"
+                                              asp-action="Enable"
+                                              asp-route-id="@customer.Id"
+                                              method="post">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <button type="submit"
+                                                    class="customer-action enable">
+
+                                                <i class="bi bi-person-check"></i>
+                                                Enable
+
+                                            </button>
+
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <!-- DISABLE CUSTOMER -->
+
+                                        <form asp-controller="AdminCustomers"
+                                              asp-action="Disable"
+                                              asp-route-id="@customer.Id"
+                                              method="post"
+                                              class="disable-customer-form">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <button type="button"
+                                                    class="customer-action disable"
+                                                    data-customer-name="@customer.FullName"
+                                                    onclick="openDisableModal(this)">
+
+                                                <i class="bi bi-person-x"></i>
+                                                Disable
+
+                                            </button>
+
+                                        </form>
+                                    }
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+                    }
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <!-- TABLE FOOTER -->
+
+    <div class="customer-table-footer">
+
+        <span>
+            Showing @customers.Count customer(s)
+        </span>
+
+        <span>
+            TingkinWash Customer Management
+        </span>
+
+    </div>
+
+</div>
+
+<!-- ==================================
+     DISABLE CUSTOMER CONFIRMATION MODAL
+=================================== -->
+
+<div class="modal fade"
+     id="disableCustomerModal"
+     tabindex="-1"
+     aria-labelledby="disableModalTitle"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content tw-confirm-modal">
+
+            <!-- CLOSE BUTTON -->
+
+            <button type="button"
+                    class="tw-modal-close"
+                    data-bs-dismiss="modal"
+                    aria-label="Close">
+
+                <i class="bi bi-x-lg"></i>
+
+            </button>
+
+            <div class="tw-modal-body">
+
+                <!-- WARNING ICON -->
+
+                <div class="tw-warning-icon">
+
+                    <i class="bi bi-person-x"></i>
+
+                </div>
+
+                <!-- MODAL TITLE -->
+
+                <h2 id="disableModalTitle">
+                    Disable Customer?
+                </h2>
+
+                <p>
+
+                    Are you sure you want to disable
+
+                    <strong id="disableCustomerName"></strong>?
+
+                </p>
+
+                <!-- WARNING MESSAGE -->
+
+                <div class="tw-warning-message">
+
+                    <i class="bi bi-exclamation-triangle"></i>
+
+                    <span>
+
+                        This customer will be restricted
+                        from signing in until their account
+                        is enabled again.
+
+                    </span>
+
+                </div>
+
+                <!-- MODAL BUTTONS -->
+
+                <div class="tw-modal-actions">
+
+                    <button type="button"
+                            class="tw-cancel-button"
+                            data-bs-dismiss="modal">
+
+                        Cancel
+
+                    </button>
+
+                    <button type="button"
+                            class="tw-disable-button"
+                            id="confirmDisableButton">
+
+                        <i class="bi bi-person-x"></i>
+                        Disable Account
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- JAVASCRIPT -->
+@section Scripts {
+
+    <script>
+
+        let selectedDisableForm = null;
+
+        function openDisableModal(button) {
+
+            selectedDisableForm =
+                button.closest("form");
+
+            const customerName =
+                button.getAttribute("data-customer-name");
+
+            document.getElementById(
+                "disableCustomerName"
+            ).textContent =
+                customerName || "this customer";
+
+            const modalElement =
+                document.getElementById(
+                    "disableCustomerModal"
+                );
+
+            const modal =
+                bootstrap.Modal.getOrCreateInstance(
+                    modalElement
+                );
+
+            modal.show();
+
+        }
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            function() {
+
+                const confirmButton =
+                    document.getElementById(
+                        "confirmDisableButton"
+                    );
+
+                const modalElement =
+                    document.getElementById(
+                        "disableCustomerModal"
+                    );
+
+                if (!confirmButton || !modalElement) {
+                    return;
+                }
+
+                confirmButton.addEventListener(
+                    "click",
+                    function() {
+
+                        if (selectedDisableForm) {
+
+                            confirmButton.disabled = true;
+
+                            confirmButton.innerHTML =
+                                '<span class="spinner-border spinner-border-sm"></span> Disabling...';
+
+                            selectedDisableForm.requestSubmit();
+
+                        }
+
+                    }
+                );
+
+                modalElement.addEventListener(
+                    "hidden.bs.modal",
+                    function() {
+
+                        selectedDisableForm = null;
+
+                        confirmButton.disabled = false;
+
+                        confirmButton.innerHTML =
+                            '<i class="bi bi-person-x"></i> Disable Account';
+
+                    }
+                );
+
+            }
+        );
+
+    </script>
+
+}
